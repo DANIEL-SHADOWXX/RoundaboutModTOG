@@ -1,0 +1,624 @@
+package net.hydra.jojomod.stand.powers;
+
+import com.google.common.collect.Lists;
+import com.mojang.blaze3d.vertex.PoseStack;
+import net.hydra.jojomod.Roundabout;
+import net.hydra.jojomod.access.IPlayerEntity;
+import net.hydra.jojomod.client.ClientUtil;
+import net.hydra.jojomod.client.StandIcons;
+import net.hydra.jojomod.client.StandIndicatorsRenderer;
+import net.hydra.jojomod.client.hud.StandHudRender;
+import net.hydra.jojomod.entity.ModEntities;
+import net.hydra.jojomod.entity.badCompanyTroops.*;
+import net.hydra.jojomod.entity.stand.StandEntity;
+import net.hydra.jojomod.event.index.PowerIndex;
+import net.hydra.jojomod.event.index.PowerTypes;
+import net.hydra.jojomod.event.index.SoundIndex;
+import net.hydra.jojomod.event.powers.StandPowers;
+import net.hydra.jojomod.event.powers.StandUser;
+import net.hydra.jojomod.sound.ModSounds;
+import net.hydra.jojomod.stand.powers.elements.PowerContext;
+import net.hydra.jojomod.stand.powers.presets.NewDashPreset;
+import net.hydra.jojomod.util.S2CPacketUtil;
+import net.minecraft.ChatFormatting;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.Options;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.core.BlockPos;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.Vec3;
+
+import java.util.HashSet;
+import java.util.List;
+
+public class PowersBadCompany extends NewDashPreset {
+    @Override public boolean isWip(){return true;}
+    @Override public Component ifWipListDevStatus(){ return Component.translatable(  "roundabout.dev_status.active").withStyle(ChatFormatting.GREEN);}
+    @Override public Component ifWipListDev(){ return Component.literal("DOGael Arts").withStyle(ChatFormatting.AQUA);}
+
+    public PowersBadCompany(LivingEntity self) { super(self); }
+    @Override public StandPowers generateStandPowers(LivingEntity entity) { return new PowersBadCompany(entity); }
+
+    public boolean canSummonStandAsEntity(){
+        return false;
+    }
+
+    public Component getPosName(byte posID){ return Component.empty(); }
+    public List<Byte> getPosList(){
+        List<Byte> $$1 = Lists.newArrayList();
+        return $$1;
+    }
+
+    public static final byte
+        ANIME_SKIN = 1,
+        MANGA_SKIN = 2,
+        BETA_SKIN = 3,
+        MARINE_SKIN = 4,
+        SAND_SKIN = 5,
+
+        TROOP_AMOUNT_SYNC = 60,
+
+        SOLDIER_SUMMON = 50,
+        BUNDLE_SUMMON = 51,
+        HELICOPTER_SUMMON = 52,
+        TANK_SUMMON = 53,
+        MINE_PLANT = 54,
+        SUMMON_SOUNDS = 55;
+
+    @Override
+    public List<Byte> getSkinList() {
+        List<Byte> list = Lists.newArrayList();
+        list.add(ANIME_SKIN);
+        list.add(MANGA_SKIN);
+        list.add(BETA_SKIN);
+        list.add(MARINE_SKIN);
+        list.add(SAND_SKIN);
+        return list;
+    }
+
+    @Override
+    public void addAdditionalSaveData(CompoundTag $$0) {
+        super.addAdditionalSaveData($$0);
+        $$0.putByte("currentMode",currentMode);
+    }
+    @Override
+    public void readAdditionalSaveData(CompoundTag $$0) {
+        super.readAdditionalSaveData($$0);
+        if ($$0.contains("currentMode")) {
+            currentMode = $$0.getByte("currentMode");
+        } else {
+            currentMode = INFANTRYMEN;
+        }
+    }
+
+
+    public static int getMaxSoldier() { return 60; }
+    public static int getMaxTanks() { return 7; }
+    public static int getMaxHelicopter() { return 4; }
+    public static int getTroopLimit() { return 20; }
+
+    @Override public Component getSkinName(byte skinId) {
+
+        switch (skinId)
+        {
+            case ANIME_SKIN -> { return Component.translatable("skins.roundabout.bad_company.anime"); }
+            case MANGA_SKIN -> { return Component.translatable("skins.roundabout.bad_company.manga"); }
+            case BETA_SKIN -> { return Component.translatable("skins.roundabout.bad_company.beta"); }
+            case MARINE_SKIN -> { return Component.translatable("skins.roundabout.bad_company.marine"); }
+            case SAND_SKIN -> { return Component.translatable("skins.roundabout.bad_company.sand"); }
+        }
+
+        return Component.translatable("skins.roundabout.bad_company.anime");
+    }
+
+    public static final byte
+            INFANTRYMEN = 0,
+            HELICOPTER = 1,
+            TANK = 2,
+            BUNDLE = 3,
+            MINE = 4;
+
+    public BCSoldier getSoldierEntity(boolean bundle) {
+        BCSoldier soldier = ModEntities.BAD_COMPANY_SOLDIER.create(self.level());
+        if (soldier != null) {
+            soldier.setSkin(((StandUser)self).roundabout$getStandSkin());
+            soldier.setBundle(bundle);
+        }
+        return soldier;
+    }
+
+    private byte currentMode = INFANTRYMEN;
+
+    private boolean isInfantryMen() { return currentMode == INFANTRYMEN;}
+    private boolean isHelicopter() { return currentMode == HELICOPTER;}
+    private boolean isTank() { return currentMode == TANK;}
+
+    @Override
+    public void renderIcons(GuiGraphics context, int x, int y) {
+
+        if (isHoldingSneak()) {
+            setSkillIcon(context, x, y, 1, StandIcons.BAD_COMPANY_WIP, PowerIndex.NO_CD);
+        }else {
+            if (isInfantryMen()) {
+                setSkillIcon(context, x, y, 1, StandIcons.BAD_COMPANY_TROOP_SELECTED, PowerIndex.SKILL_1);
+            }else if (isHelicopter()){
+                setSkillIcon(context, x, y, 1, StandIcons.BAD_COMPANY_PLANE_SELECTED, PowerIndex.SKILL_1);
+            }else if (isTank()) {
+                setSkillIcon(context, x, y, 1, StandIcons.BAD_COMPANY_TANK_SELECTED, PowerIndex.SKILL_1);
+            }
+        }
+
+        if (isInfantryMen()) {
+            if (isHoldingSneak()) {
+                setSkillIcon(context, x, y, 2, StandIcons.BAD_COMPANY_BUNDLE_DROP, PowerIndex.NO_CD);
+                setSkillIcon(context, x, y, 3, StandIcons.BAD_COMPANY_WIP, PowerIndex.NO_CD);
+            }else {
+                setSkillIcon(context, x, y, 2, StandIcons.BAD_COMPANY_TROOP_DROP, PowerIndex.SKILL_2);
+            }
+        }
+        if (isTank()) {
+            if (isHoldingSneak()) {
+                setSkillIcon(context, x, y, 2, StandIcons.BAD_COMPANY_MINE_PLANT, PowerIndex.NO_CD);
+                setSkillIcon(context, x, y, 3, StandIcons.BAD_COMPANY_WIP, PowerIndex.NO_CD);
+            }else {
+                setSkillIcon(context, x, y, 2, StandIcons.BAD_COMPANY_TANK_DROP, PowerIndex.SKILL_2);
+            }
+        }
+        if (isHelicopter()) {
+            if (isHoldingSneak()) {
+                setSkillIcon(context, x, y, 2, StandIcons.BAD_COMPANY_WIP, PowerIndex.NO_CD);
+                setSkillIcon(context, x, y, 3, StandIcons.BAD_COMPANY_WIP, PowerIndex.NO_CD);
+            }else {
+                setSkillIcon(context, x, y, 2, StandIcons.BAD_COMPANY_PILOT_MODE, PowerIndex.SKILL_2);
+            }
+        }
+
+        if (!isHoldingSneak()) {
+            setSkillIcon(context, x, y, 3, StandIcons.DODGE, PowerIndex.NO_CD);
+        }
+
+        setSkillIcon(context, x, y, 4, StandIcons.BAD_COMPANY_FORMATION_MAKER, PowerIndex.NO_CD);
+
+        super.renderIcons(context, x, y);
+    }
+
+    public boolean shouldRenderIconEntity(LivingEntity LE) {
+        if (LE instanceof BCTroop Troop && Troop.isRechargingClient()) {
+            if (this.getSelf() instanceof Player && this.getSelf().distanceToSqr(LE) <= 1024) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public void renderIconEntity(LivingEntity LE, PoseStack matrixStack, MultiBufferSource bufferSource) {
+        Minecraft mc = Minecraft.getInstance();
+        if (LE instanceof BCSoldier) {
+            StandIndicatorsRenderer.renderSimpleIconOnTop(LE, matrixStack, bufferSource, mc.getEntityRenderDispatcher(),
+                    0.725F, 0.5f, StandIcons.BAD_COMPANY_AMMUNITION);
+        }else {
+            StandIndicatorsRenderer.renderSimpleIconOnTop(LE, matrixStack, bufferSource, mc.getEntityRenderDispatcher(),
+                    0.045F, 0.15f, StandIcons.BAD_COMPANY_AMMUNITION);
+        }
+    }
+
+    @Override
+    public void powerActivate(PowerContext context) {
+        switch (context)
+        {
+            case SKILL_1_NORMAL -> { modeSwitchClient(); }
+            case SKILL_1_CROUCH -> {
+                
+            }
+            case SKILL_2_NORMAL-> {
+                sendTroopClient(currentMode);
+            }
+            case SKILL_2_CROUCH-> {
+                if (isInfantryMen()) {
+                    sendTroopClient(BUNDLE);
+                }
+            }
+            case SKILL_3_NORMAL, SKILL_3_CROUCH -> {
+                dash();
+            }
+            case SKILL_4_NORMAL -> {
+                openBadCompanyDefense();
+            }
+        }
+    }
+
+    protected Byte getSummonSound() {
+        return SoundIndex.SUMMON_SOUND;
+    }
+
+    @Override
+    public SoundEvent getSoundFromByte(byte soundChoice) {
+        if (soundChoice == SoundIndex.SUMMON_SOUND) {
+            return ModSounds.BC_SUMMON_EVENT;
+        }else if (soundChoice == SOLDIER_SUMMON) {
+            return ModSounds.BC_TROOP_SUMMON_EVENT;
+        }else if (soundChoice == BUNDLE_SUMMON) {
+            return ModSounds.BC_BUNDLE_SUMMON_EVENT;
+        }else if (soundChoice == HELICOPTER_SUMMON) {
+            return ModSounds.BC_HELICOPTER_SUMMON_EVENT;
+        }else if (soundChoice == TANK_SUMMON) {
+            return ModSounds.BC_TANK_SUMMON_EVENT;
+        }
+        return super.getSoundFromByte(soundChoice);
+    }
+
+    public float getSoundVolumeFromByte(byte soundChoice){
+        if (soundChoice == SoundIndex.SUMMON_SOUND || soundChoice == SoundIndex.SUMMON_SOUND_2
+                || soundChoice == BUNDLE_SUMMON|| soundChoice == SOLDIER_SUMMON
+                || soundChoice == HELICOPTER_SUMMON || soundChoice == TANK_SUMMON ) {
+            return 0.45f;
+        }
+
+        return super.getSoundVolumeFromByte(soundChoice);
+    }
+
+    @Override
+    public byte getSoundCancelingGroupByte(byte soundChoice) {
+        if (soundChoice == TANK_SUMMON || soundChoice == SOLDIER_SUMMON
+                || soundChoice == BUNDLE_SUMMON || soundChoice == HELICOPTER_SUMMON) {
+            return SUMMON_SOUNDS;
+        }
+
+        return super.getSoundCancelingGroupByte(soundChoice);
+    }
+
+    HashSet<BCTroop> activeTroops = new HashSet<>();
+    public void initActiveTroops() {
+        if (activeTroops == null) { activeTroops = new HashSet<>(); }
+    }
+
+    private void modeSwitchClient(){
+        if (!onCooldown(PowerIndex.SKILL_1)){
+            this.self.playSound(ModSounds.BC_UI_SELECT_EVENT, 0.6F, 1.0F);
+            setCooldown(PowerIndex.SKILL_1,7);
+            tryPowerPacket(PowerIndex.POWER_1);
+        }
+    }
+
+    public void modeSwitch(){
+        setCooldown(PowerIndex.SKILL_1,6);
+
+        currentMode++;
+        if (currentMode > TANK){ currentMode = INFANTRYMEN; }
+
+        if (!self.level().isClientSide()){ saveDiscAndSync(); }
+
+        if (self instanceof ServerPlayer pl){
+            pl.displayClientMessage(Component.translatable("text.roundabout.bc_troop_select_"+currentMode).withStyle(ChatFormatting.GREEN), true);
+        }
+    }
+    private void openBadCompanyDefense() { ClientUtil.openBadCompanyDefenseScreen(); }
+
+    public void sendTroopClient(int id) {
+        if (!onCooldown(PowerIndex.SKILL_2)) {
+            setCooldown(PowerIndex.SKILL_2,7);
+
+            tryIntPowerPacket(PowerIndex.POWER_2, id);
+        }
+    }
+
+    private String formation = "";
+
+    public void formationActivate(String formation){
+        this.formation = formation;
+    }
+    public String getLastUsedFormation() {
+        return formation;
+    }
+
+    private boolean detectTroopLimit(int value) {
+        if (totalTroopsOut >= getTroopLimit()){
+            if (self instanceof Player PL) {
+                PL.displayClientMessage(Component.translatable("stand.bad_company.troop_limit").withStyle(ChatFormatting.DARK_GREEN), true);
+            }
+
+            return true;
+        }
+        if ((totalTroopsOut + value) > getTroopLimit()){
+            if (self instanceof Player PL) {
+                PL.displayClientMessage(Component.translatable("stand.bad_company.not_enought_space").withStyle(ChatFormatting.DARK_GREEN), true);
+            }
+
+            return true;
+        }
+        return false;
+    }
+
+    private boolean detectSoldierLimit(boolean bundle) {
+        initActiveTroops();
+        int activeSoldiers = 0;
+        for (BCTroop troop : activeTroops) {
+            if (troop instanceof BCSoldier S) {
+                activeSoldiers += S.getBundle() ? 6 : 1;
+            }
+        }
+        if (activeSoldiers >= getMaxSoldier()) {
+            if (self instanceof Player PL) {
+                PL.displayClientMessage(Component.translatable("stand.bad_company.soldier_limit").withStyle(ChatFormatting.DARK_GREEN), true);
+            }
+
+            return true;
+
+        }
+        if ((activeSoldiers + (bundle ? 6 : 1)) > getMaxSoldier()) {
+            if (self instanceof Player PL) {
+                PL.displayClientMessage(Component.translatable("stand.bad_company.not_enought_space.soldier").withStyle(ChatFormatting.DARK_GREEN), true);
+            }
+
+            return true;
+        }
+        if (self instanceof Player PL) {
+            PL.displayClientMessage(Component.translatable("stand.bad_company.total_troops.soldier", (activeSoldiers + (bundle ? 6 : 1)), getMaxSoldier()).withStyle(ChatFormatting.GREEN), true);
+        }
+        return false;
+    }
+
+    private boolean detectTankLimit() {
+        initActiveTroops();
+        int activeSoldiers = 0;
+        for (BCTroop troop : activeTroops) {
+            if (troop instanceof BCTank) {
+                activeSoldiers += 1;
+            }
+        }
+        if (activeSoldiers >= getMaxTanks()) {
+            if (self instanceof Player PL) {
+                PL.displayClientMessage(Component.translatable("stand.bad_company.tank_limit").withStyle(ChatFormatting.DARK_GREEN), true);
+            }
+
+            return true;
+
+        }
+
+        if (self instanceof Player PL) {
+            PL.displayClientMessage(Component.translatable("stand.bad_company.total_troops.tank", (activeSoldiers + 1), getMaxTanks()).withStyle(ChatFormatting.GREEN), true);
+        }
+        return false;
+    }
+
+    private void summonTroop(byte id) {
+        checkTotalTroopsOut();
+
+        setCooldown(PowerIndex.SKILL_2,6);
+
+        this.stopSoundsIfNearby(SUMMON_SOUNDS, 100, true);
+
+        BCTroop troop = null;
+
+        if (id == INFANTRYMEN) {
+            troop = spawnSoldier(false);
+        }else if (id == BUNDLE) {
+            troop = spawnSoldier(true);
+        }else if (id == HELICOPTER) {
+            playStandUserOnlySoundsIfNearby(HELICOPTER_SUMMON, 8, false, false);
+        }else if (id == TANK) {
+            troop = spawnTank();
+        }
+
+        if (troop != null) {
+            float range = 6;
+
+            Vec3 vec3d = this.getSelf().getEyePosition(0);
+            Vec3 vec3d2 = this.getSelf().getViewVector(0);
+            Vec3 vec3d3 = vec3d.add(vec3d2.x * range, vec3d2.y * range, vec3d2.z * range);
+
+            BlockHitResult blockHit = this.getSelf().level().clip(new ClipContext(vec3d, vec3d3, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this.getSelf()));
+
+            if (blockHit.getType() == HitResult.Type.BLOCK) {
+                BlockPos pos = blockHit.getBlockPos();
+                BlockState state = self.level().getBlockState(pos.above());
+                if (state.isAir()) {
+                    troop.setTargetPos(pos);
+                }else {
+                    double rot = (this.getSelf().getYHeadRot() % 360);
+                    troop.setDirection(rot);
+                }
+            } else {
+                double rot = (this.getSelf().getYHeadRot() % 360);
+                troop.setDirection(rot);
+            }
+        }
+        syncTotalTroopsOut();
+    }
+
+
+
+    public boolean tryIntPower(int move, boolean forced, int chargeTime){
+        if (move == PowerIndex.POWER_2) { summonTroop((byte)chargeTime); }
+
+        return super.tryIntPower(move, forced, chargeTime);
+    }
+
+    public boolean tryTripleIntPower(int move, boolean forced, int x, int y, int z) {
+
+
+        return super.tryTripleIntPower(move, forced, x, y, z);
+    }
+
+    @Override
+    public boolean setPowerOther(int move, int lastMove) {
+        if (move == PowerIndex.POWER_1) { modeSwitch(); }
+
+        return super.setPowerOther(move, lastMove);
+    }
+
+    @Override
+    public void updatePowerInt(byte activePower, int data) {
+        switch (activePower) {
+            case TROOP_AMOUNT_SYNC -> {
+                totalTroopsOut = data;
+            }
+        }
+    }
+
+    public boolean holdDownClick = false;
+
+    @Override
+    public void buttonInputAttack(boolean keyIsDown, Options options) {
+        holdDownClick = keyIsDown;
+    }
+
+    private void addTroop(BCTroop troop) {
+        troop.setUser(self);
+        troop.absMoveTo(
+                self.getPosition(1).x,
+                self.getPosition(1).y,
+                self.getPosition(1).z
+        );
+        troop.setYRot(self.getYRot());
+        self.level().addFreshEntity(troop);
+        PowerTypes.copyPlaneOfExisting(self, troop);
+
+        activeTroops.add(troop);
+    }
+
+    public BCTroop spawnTank() {
+        if (isClient() || detectTroopLimit(BCTank.getTroopValue()) || detectTankLimit()) { return null; }
+
+        initActiveTroops();
+        BCTank tank = ModEntities.BAD_COMPANY_TANK.create(self.level());
+        if (tank != null) {
+            addTroop(tank);
+            playStandUserOnlySoundsIfNearby(TANK_SUMMON, 8, false, false);
+        }
+        return tank;
+    }
+    public BCTroop spawnSoldier(boolean bundle) {
+        if (isClient() || detectTroopLimit(BCSoldier.getTroopValue()) || detectSoldierLimit(bundle)) { return null; }
+
+        initActiveTroops();
+        BCSoldier soldier = getSoldierEntity(bundle);
+        if (soldier != null) {
+            addTroop(soldier);
+
+            if (bundle) {
+                playStandUserOnlySoundsIfNearby(BUNDLE_SUMMON, 8, false, false);
+            }else {
+                playStandUserOnlySoundsIfNearby(SOLDIER_SUMMON, 8, false, false);
+            }
+        }
+        return soldier;
+    }
+
+    public void troopRemoved(BCTroop soldier) {
+        initActiveTroops();
+        activeTroops.remove(soldier);
+        syncTotalTroopsOut();
+    }
+
+    public boolean troopOnList(BCTroop soldier) {
+        initActiveTroops();
+        return activeTroops.contains(soldier);
+    }
+
+    private int totalTroopsOut = 0;
+
+    public void checkTotalTroopsOut() {
+        if (!isClient()) {
+            initActiveTroops();
+            int amount = 0;
+            for (BCTroop T : activeTroops) {
+                if (T == null || T.isRemoved()) {
+                    activeTroops.remove(T);
+                    continue;
+                }
+
+                amount += BCTroop.getTroopValue();
+            }
+            if (totalTroopsOut != amount) {
+                totalTroopsOut = amount;
+            }
+        }
+    }
+
+    public void syncTotalTroopsOut() {
+        if (!isClient()) {
+            initActiveTroops();
+            int amount = 0;
+            for (BCTroop T : activeTroops) {
+                if (T == null || T.isRemoved()) {
+                    activeTroops.remove(T);
+                    continue;
+                }
+
+                amount += BCTroop.getTroopValue();
+            }
+            if (totalTroopsOut != amount) {
+                totalTroopsOut = amount;
+                if (this.getSelf() instanceof Player) {
+                    S2CPacketUtil.sendIntPowerDataPacket((Player) this.getSelf(), TROOP_AMOUNT_SYNC, totalTroopsOut);
+                }
+            }
+        }
+    }
+
+    @Override
+    public boolean returnFakeStandForHud(){
+        if(this.self != null) {
+            return true;
+        }
+        return false;
+    }
+
+    @Override
+    public StandEntity getStandForHUDIfFake(){
+        if (displayStand == null){
+            displayStand = getSoldierEntity(false);
+        }
+        if (this.self instanceof Player PL && ((IPlayerEntity) PL).roundabout$getStandSkin() != displayStand.getSkin()) {
+            displayStand = getSoldierEntity(false);
+            displayStand.setSkin(((IPlayerEntity) PL).roundabout$getStandSkin());
+        }
+
+        // All of this is code to have the idle animation appear.
+        if (displayStand != null && this.self != null) {
+            if (displayStand instanceof BCSoldier S) {
+                S.isDisplay = true;
+            }
+            StandUser su = (StandUser) this.self;
+            displayStand.setUser(this.self);
+            displayStand.tickCount = this.self.tickCount;
+
+            displayStand.setAnimation(su.roundabout$getStandAnimation());
+            displayStand.setIdleAnimation(su.roundabout$getIdlePos());
+
+            StandEntity realStand = this.getStandEntity(this.self);
+            if (realStand != null) {
+                displayStand.setPose(realStand.getPose());
+                displayStand.setIdleAnimation(realStand.getIdleAnimation());
+            }
+
+            displayStand.setupAnimationStates();
+        }
+
+        return displayStand;
+    }
+
+    @Override
+    public boolean replaceHudActively() {
+        return ((StandUser)self).roundabout$getActive();
+    }
+
+    @Override
+    public void getReplacementHUD(GuiGraphics context, Player cameraPlayer, int screenWidth, int screenHeight, int x,
+                                  boolean removeNum) {
+        StandHudRender.renderNumberHUD(context, Minecraft.getInstance(), screenWidth, screenHeight, x, totalTroopsOut, getTroopLimit(), StandIcons.JOJO_ICONS_3, 0, 20, 0x7fd355);
+
+    }
+
+}

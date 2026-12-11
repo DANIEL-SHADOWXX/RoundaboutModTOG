@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "tag": "roundabout:ginkgo_logs"
+    }
+  ],
+  "result": {
+    "item": "roundabout:ginkgo_planks",
+    "count": 4
+  }
+}
