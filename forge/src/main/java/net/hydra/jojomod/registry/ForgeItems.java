@@ -1015,6 +1015,24 @@ public class ForgeItems {
             () -> new MaxStandDiscItem(new Item.Properties().stacksTo(1), new PowersPlanetWaves(null))))
             ;
 
+    public static final RegistryObject<Item> STAND_DISC_TOWER_OF_GRAY =
+            addToWIPTab(ITEMS.register("tower_of_gray_disc",
+                    () -> new StandDiscItem(
+                            new Item.Properties().stacksTo(1),
+                            new PowersTowerOfGray(null)
+                    )));
+
+    public static final RegistryObject<Item> MAX_STAND_DISC_TOWER_OF_GRAY =
+            addToWIPTab(ITEMS.register("max_tower_of_gray_disc",
+                    () -> new MaxStandDiscItem(
+                            new Item.Properties().stacksTo(1),
+                            new PowersTowerOfGray(null)
+                    )));
+    public static final RegistryObject<Item> TOWER_OF_GRAY_TONGUE = addToWIPTab(ITEMS.register(
+            "tower_of_gray_tongue",
+            () -> new TowerOfGrayTongueItem(
+                    new Item.Properties().food(ModFoodComponents.TOWER_OF_GRAY_TONGUE))));
+
     public static final RegistryObject<Item> STAND_DISC_CINDERELLA = addToDiscTab(ITEMS.register("cinderella_disc",
             () -> new StandDiscItem(new Item.Properties().stacksTo(1), new PowersCinderella(null))));
 

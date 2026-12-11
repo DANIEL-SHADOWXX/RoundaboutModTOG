@@ -104,6 +104,7 @@ public class ForgeEvents {
         event.put(ForgeEntities.MANHATTAN_TRANSFER.get(), StandEntity.createStandAttributes().build());
         event.put(ForgeEntities.POLLINATION_TRANSFER.get(), StandEntity.createStandAttributes().build());
         event.put(ForgeEntities.BLAZE_TRANSFER.get(), StandEntity.createStandAttributes().build());
+        event.put(ForgeEntities.TOWER_OF_GRAY.get(), StandEntity.createStandAttributes().build());
         event.put(ForgeEntities.BLACK_SABBATH.get(), BlackSabbathEntity.createStandAttributes().build());
         event.put(ForgeEntities.BEACH_SABBATH.get(), BlackSabbathEntity.createStandAttributes().build());
         event.put(ForgeEntities.SANTA_SABBATH.get(), BlackSabbathEntity.createStandAttributes().build());
@@ -556,6 +557,11 @@ public class ForgeEvents {
         ((MaxStandDiscItem)ForgeItems.MAX_STAND_DISC_D4C.get()).baseDisc = ((StandDiscItem)ForgeItems.STAND_DISC_D4C.get());
         ModItems.MAX_STAND_DISC_D4C = ForgeItems.MAX_STAND_DISC_D4C.get(); */
 
+        ModItems.STAND_DISC_TOWER_OF_GRAY = ForgeItems.STAND_DISC_TOWER_OF_GRAY.get();
+        ModItems.MAX_STAND_DISC_TOWER_OF_GRAY = ForgeItems.MAX_STAND_DISC_TOWER_OF_GRAY.get();
+
+        ((MaxStandDiscItem)ForgeItems.MAX_STAND_DISC_TOWER_OF_GRAY.get()).baseDisc =
+                ((StandDiscItem)ForgeItems.STAND_DISC_TOWER_OF_GRAY.get());
         ModItems.STAND_DISC_GREEN_DAY = ForgeItems.STAND_DISC_GREEN_DAY.get();
         ((MaxStandDiscItem)ForgeItems.MAX_STAND_DISC_GREEN_DAY.get()).baseDisc = ((StandDiscItem)ForgeItems.STAND_DISC_GREEN_DAY.get());
         ModItems.MAX_STAND_DISC_GREEN_DAY = ForgeItems.MAX_STAND_DISC_GREEN_DAY.get();
@@ -643,6 +649,7 @@ public class ForgeEvents {
 
         ModItems.COFFEE_GUM = ForgeItems.COFFEE_GUM.get();
         ModItems.CHERRIES = ForgeItems.CHERRIES.get();
+        ModItems.TOWER_OF_GRAY_TONGUE = ForgeItems.TOWER_OF_GRAY_TONGUE.get();
         ModItems.BANANA = ForgeItems.BANANA.get();
         ModItems.BANANA_PEEL = ForgeItems.BANANA_PEEL.get();
 
@@ -1090,6 +1097,7 @@ public class ForgeEvents {
         ModEntities.MANHATTAN_TRANSFER = ForgeEntities.MANHATTAN_TRANSFER.get();
         ModEntities.POLLINATION_TRANSFER = ForgeEntities.POLLINATION_TRANSFER.get();
         ModEntities.BLAZE_TRANSFER = ForgeEntities.BLAZE_TRANSFER.get();
+        ModEntities.TOWER_OF_GRAY = ForgeEntities.TOWER_OF_GRAY.get();
         ModEntities.BLACK_SABBATH = ForgeEntities.BLACK_SABBATH.get();
         ModEntities.BEACH_SABBATH = ForgeEntities.BEACH_SABBATH.get();
         ModEntities.SANTA_SABBATH = ForgeEntities.SANTA_SABBATH.get();

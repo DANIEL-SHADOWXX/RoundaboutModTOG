@@ -645,6 +645,14 @@ public class ForgeEntities {
                             clientTrackingRange(32).
                             build(new ResourceLocation(Roundabout.MOD_ID, "blaze_transfer").toString())
             );
+    public static final RegistryObject<EntityType<TowerOfGrayEntity>> TOWER_OF_GRAY =
+            ENTITY_TYPES.register("tower_of_gray", () ->
+                    EntityType.Builder.of(TowerOfGrayEntity::new, MobCategory.MISC)
+                            .sized(0.70F, 0.60F)
+                            .clientTrackingRange(32)
+                            .build(new ResourceLocation(Roundabout.MOD_ID, "tower_of_gray").toString())
+            );
+
     public static final RegistryObject<EntityType<BlackSabbathEntity>> BLACK_SABBATH =
             ENTITY_TYPES.register("black_sabbath", () ->
                     EntityType.Builder.of(BlackSabbathEntity::new, MobCategory.MISC).sized(0.60F, 1.6f).
