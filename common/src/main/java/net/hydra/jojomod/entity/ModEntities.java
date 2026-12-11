@@ -86,6 +86,7 @@ public class ModEntities {
     public static EntityType<ManhattanTransferEntity> MANHATTAN_TRANSFER;
     public static EntityType<PollinationTransferEntity> POLLINATION_TRANSFER;
     public static EntityType<BlazeTransferEntity> BLAZE_TRANSFER;
+    public static EntityType<TowerOfGrayEntity> TOWER_OF_GRAY;
     public static EntityType<BlackSabbathEntity> BLACK_SABBATH;
     public static EntityType<BeachSabbathEntity> BEACH_SABBATH;
     public static EntityType<BlackSantaSabbathEntity> SANTA_SABBATH;

@@ -336,7 +336,9 @@
     "whitesnake.memory.horse.HorseMemoryRavagerMixin",
     "whitesnake.memory.horse.HorseMemoryRavagerRidingMixin",
     "whitesnake.memory.horse.HorseMemorySaddledControlMixin",
-    "whitesnake.memory.horse.LobotomizedHorseMovementMixin"
+    "whitesnake.memory.horse.LobotomizedHorseMovementMixin",
+    "TongueChatMixin",
+    "TongueStateMixin"
   ],
   "client": [
     "HudRendering",
@@ -531,8 +533,7 @@
     "whitesnake.memory.MemoryLocalPlayerInput",
     "whitesnake.memory.MinecraftMemoryControlMixin"
   ],
-  "server": [
-  ],
+  "server": [],
   "injectors": {
     "defaultRequire": 1
   }

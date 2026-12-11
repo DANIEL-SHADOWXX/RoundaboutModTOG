@@ -13,4 +13,9 @@ public class ModFoodComponents {
     public static final FoodProperties LOCACACA = new FoodProperties.Builder().nutrition(4).saturationMod(0.1f)
             .alwaysEat().build();
     public static final FoodProperties BANANA = new FoodProperties.Builder().nutrition(3).saturationMod(0.3f).build();
+    public static final FoodProperties TOWER_OF_GRAY_TONGUE = new FoodProperties.Builder()
+            .nutrition(1).saturationMod(0.05f)
+            .effect(new MobEffectInstance(MobEffects.CONFUSION, 160, 2), 1.0F)
+            .effect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 160, 1), 1.0F)
+            .build();
 }

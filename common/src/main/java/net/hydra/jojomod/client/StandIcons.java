@@ -1413,4 +1413,42 @@ public class StandIcons {
             "textures/gui/corpse_icons/creeper.png");
     public static final ResourceLocation FALLEN_PHANTOM = new ResourceLocation(Roundabout.MOD_ID,
             "textures/gui/corpse_icons/phantom.png");
+    public static final ResourceLocation TOWER_OF_GRAY_ZONE_DAMAGE = new ResourceLocation(Roundabout.MOD_ID,
+            "textures/gui/icons/tower_of_gray/zone_damage.png");
+            "textures/gui/icons/tower_of_gray/zone_damage.png");
+    public static final ResourceLocation TOWER_OF_GRAY_TONGUE_LUNGE = new ResourceLocation(Roundabout.MOD_ID,
+            "textures/gui/icons/tower_of_gray/tongue_lunge.png");
+            "textures/gui/icons/tower_of_gray/tongue_lunge.png");
+    public static final ResourceLocation TOWER_OF_GRAY_PILOT = new ResourceLocation(Roundabout.MOD_ID,
+            "textures/gui/icons/tower_of_gray/pilot.png");
+            "textures/gui/icons/tower_of_gray/pilot.png");
+    public static final ResourceLocation TOWER_OF_GRAY_PILOT_TOW = new ResourceLocation(Roundabout.MOD_ID,
+            "textures/gui/icons/tower_of_gray/pilot_tow_.png");
+            "textures/gui/icons/tower_of_gray/pilot_tow_.png");
+    public static final ResourceLocation TOWER_OF_GRAY_LICK = new ResourceLocation(Roundabout.MOD_ID,
+            "textures/gui/icons/tower_of_gray/lick.png");
+            "textures/gui/icons/tower_of_gray/lick.png");
+    public static final ResourceLocation TOWER_OF_GRAY_MOVE_1 = new ResourceLocation(Roundabout.MOD_ID,
+            "textures/gui/icons/tower_of_gray/move_1.png");
+            "textures/gui/icons/tower_of_gray/move_1.png");
+    public static final ResourceLocation TOWER_OF_GRAY_MOVE_2 = new ResourceLocation(Roundabout.MOD_ID,
+            "textures/gui/icons/tower_of_gray/move_2.png");
+            "textures/gui/icons/tower_of_gray/move_2.png");
+    public static final ResourceLocation TOWER_OF_GRAY_MOVE_3 = new ResourceLocation(Roundabout.MOD_ID,
+            "textures/gui/icons/tower_of_gray/move_3.png");
+            "textures/gui/icons/tower_of_gray/move_3.png");
+    public static final ResourceLocation TOWER_OF_GRAY_SHIFT_C_FLY = new ResourceLocation(Roundabout.MOD_ID,
+            "textures/gui/icons/tower_of_gray/shift_c_fly.png");
+            "textures/gui/icons/tower_of_gray/shift_c_fly.png");
+    public static final ResourceLocation TOWER_OF_GRAY_SHIFT_C_GROUND = new ResourceLocation(Roundabout.MOD_ID,
+            "textures/gui/icons/tower_of_gray/shift_c_ground.png");
+            "textures/gui/icons/tower_of_gray/shift_c_ground.png");
+    public static final ResourceLocation TOWER_OF_GRAY_REMOTE_MOVE = new ResourceLocation(Roundabout.MOD_ID,
+            "textures/gui/icons/tower_of_gray/z_remote_move.png");
+            "textures/gui/icons/tower_of_gray/z_remote_move.png");
+    public static final ResourceLocation TOWER_OF_GRAY_CONTROL_MODE = new ResourceLocation(Roundabout.MOD_ID,
+            "textures/gui/icons/tower_of_gray/right_click_control_mode.png");
+            "textures/gui/icons/tower_of_gray/right_click_control_mode.png");
+    public static final ResourceLocation TOWER_OF_GRAY_FLOATING_PASSIVE = new ResourceLocation(Roundabout.MOD_ID,
+            "textures/gui/icons/tower_of_gray/floating_passive.png");
 }
